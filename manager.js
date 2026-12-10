@@ -220,6 +220,12 @@ function createSection(section) {
   });
 
   const summary = document.createElement('summary');
+  summary.title = 'Click to expand or collapse';
+
+  const chevron = document.createElement('span');
+  chevron.className = 'pack-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '▶';
 
   const masterToggle = document.createElement('input');
   masterToggle.type = 'checkbox';
@@ -255,6 +261,7 @@ function createSection(section) {
     packMessage.textContent = `Exported "${section.name}" (${totalCount} rule(s)).`;
   });
 
+  summary.appendChild(chevron);
   summary.appendChild(masterToggle);
   summary.appendChild(nameLabel);
   summary.appendChild(badge);

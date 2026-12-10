@@ -27,20 +27,19 @@ h1 {
 }
 
 main {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
-  flex-wrap: wrap;
 }
 
 .editor {
-  flex: 1 1 360px;
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 16px;
 }
 
 .rules-list {
-  flex: 1 1 480px;
+  min-width: 0;
 }
 
 label {
@@ -160,6 +159,42 @@ button.link {
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
+  list-style: none;
+  border-radius: 8px;
+}
+
+.pack > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pack > summary:hover {
+  background: #f7f7f7;
+}
+
+.pack > summary:focus-visible {
+  outline: 2px solid #1a56db;
+  outline-offset: -2px;
+}
+
+.pack[open] > summary {
+  border-bottom: 1px solid #eee;
+  border-radius: 8px 8px 0 0;
+}
+
+.pack-chevron {
+  display: inline-block;
+  width: 12px;
+  font-size: 11px;
+  color: #555;
+  transition: transform 0.15s;
+}
+
+.pack[open] > summary .pack-chevron {
+  transform: rotate(90deg);
+}
+
+.pack-body {
+  padding-top: 12px;
 }
 
 .pack-name {
