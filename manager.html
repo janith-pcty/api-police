@@ -17,11 +17,24 @@
       <input type="hidden" id="ruleId" />
 
       <label>
+        Rule name
+        <input type="text" id="name" placeholder="TUI-1407 secondary method on list" />
+      </label>
+
+      <label>
         Target URL pattern
         <input type="text" id="urlPattern" placeholder="https://api.example.com/users*" />
       </label>
 
       <div class="row">
+        <label>
+          Mode
+          <select id="mode">
+            <option value="replace">Replace response</option>
+            <option value="patch">Patch real response</option>
+          </select>
+        </label>
+
         <label>
           Match type
           <select id="matchType">
@@ -41,22 +54,38 @@
             <option value="DELETE">DELETE</option>
           </select>
         </label>
+      </div>
+
+      <div id="replaceFields">
+        <div class="row">
+          <label>
+            Status code
+            <input type="number" id="status" value="200" min="100" max="599" />
+          </label>
+
+          <label>
+            Content-Type
+            <input type="text" id="contentType" value="application/json" />
+          </label>
+        </div>
 
         <label>
-          Status code
-          <input type="number" id="status" value="200" min="100" max="599" />
-        </label>
-
-        <label>
-          Content-Type
-          <input type="text" id="contentType" value="application/json" />
+          Response body
+          <textarea id="body" rows="10" placeholder='{"example": true}'></textarea>
         </label>
       </div>
 
-      <label>
-        Response body
-        <textarea id="body" rows="10" placeholder='{"example": true}'></textarea>
-      </label>
+      <div id="patchFields">
+        <label>
+          Patches (JSON array)
+          <textarea id="patches" rows="8" placeholder='[{ "path": "items[*].secondaryFilingMethod", "value": "Paper", "where": { "status": "Rejected" } }]'></textarea>
+        </label>
+        <p class="empty-state">
+          The request goes to the network as normal and the real response is edited before the page sees it.
+          <code>path</code> supports keys, <code>[0]</code> and <code>[*]</code>, e.g. <code>items[*].secondaryFilingMethod</code>.
+          <code>where</code> (optional) limits the edit to objects whose fields equal the given values.
+        </p>
+      </div>
 
       <label class="checkbox-row">
         <input type="checkbox" id="enabled" checked />
@@ -72,10 +101,18 @@
 
     <section class="rules-list">
       <h2>Saved Rules</h2>
+      <div class="actions">
+        <button id="exportRules" class="secondary">Export rule pack</button>
+        <button id="importRules" class="secondary">Import rule pack</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+      <p id="packMessage" class="empty-state"></p>
       <table id="rulesTable">
         <thead>
           <tr>
             <th>Enabled</th>
+            <th>Name</th>
+            <th>Mode</th>
             <th>Method</th>
             <th>URL Pattern</th>
             <th>Status</th>
@@ -88,6 +125,7 @@
     </section>
   </main>
 
+  <script src="pack.js"></script>
   <script src="manager.js"></script>
 </body>
 </html>

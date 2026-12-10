@@ -54,6 +54,50 @@ development.
 4. Use the popup's "Enabled" checkbox to quickly turn all interception on/off
    without deleting rules.
 
+## Modes
+
+- **Replace response**: the request never reaches the network; the page gets the status,
+  content type and body you defined.
+- **Patch real response**: the request goes to the network as normal and the real JSON response
+  is edited before the page sees it. Status and headers are untouched. Non-JSON responses pass
+  through unchanged.
+
+Patch rules hold a JSON array of edits:
+
+```json
+[
+  { "path": "items[*].secondaryFilingMethod", "value": "Paper" },
+  { "path": "items[*].secondaryFilingMethod", "value": "None", "where": { "status": "Bypassed" } }
+]
+```
+
+- `path`: keys separated by dots, `[0]` for an index, `[*]` for every element. A missing final key is added.
+- `value`: any JSON value, including `null`.
+- `where` (optional): shallow field equality on the object that owns the final key. Edits apply
+  in order, so a later patch overrides an earlier one.
+
+## Rule packs
+
+Use "Export rule pack" and "Import rule pack" in the rule manager to share rules as a JSON file.
+The format is fixed by `schema/api-police-pack.schema.json` (version 1) and enforced by `pack.js`:
+
+```json
+{ "format": "api-police-pack", "version": 1, "name": "...", "description": "...", "rules": [ ... ] }
+```
+
+| Field | Replace rule | Patch rule |
+|---|---|---|
+| `name`, `urlPattern`, `mode` | required | required |
+| `description` | optional (what to do and expect) | optional |
+| `matchType` (`contains`/`wildcard`), `method`, `enabled` | optional (defaults: `contains`, `ANY`, `true`) | optional |
+| `status` (100-599), `body` | required | not allowed |
+| `contentType` | optional (default `application/json`) | not allowed |
+| `patches` | not allowed | required, non-empty |
+
+A replace rule's `body` can be a JSON value or a string. Unknown fields are rejected. Importing
+appends with new ids and never overwrites existing rules; an invalid rule rejects the whole file with
+the rule number and the problem. See `examples/` for a ready pack.
+
 ## Rule matching
 
 - **Contains**: matches if the pattern is a substring of the request URL.

@@ -1,0 +1,46 @@
+{
+  "format": "api-police-pack",
+  "version": 1,
+  "name": "TUI-1407 Ready to resubmit secondary method",
+  "description": "Gives Rejected and Bypassed filings a secondary filing method so the Ready to resubmit drawer shows the original and secondary options.",
+  "rules": [
+    {
+      "name": "TUI-1407 list: every filing has Paper as secondary",
+      "description": "Open a Rejected or Bypassed listing, row actions, Ready to resubmit. Expect a Submission method select with the original method and Paper (secondary method). A filing whose own method is Paper shows the no-secondary callout instead.",
+      "urlPattern": "/tax/v1/filings",
+      "matchType": "contains",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": true,
+      "patches": [{ "path": "items[*].secondaryFilingMethod", "value": "Paper" }]
+    },
+    {
+      "name": "TUI-1407 details: filing has Paper as secondary",
+      "description": "Open a Rejected or Bypassed filing details page, Ready to resubmit. Same expectation as the list rule. Choosing the secondary should send useSecondaryFilingMethod: true to POST /tax/v1/filings/resubmission; choosing the original should omit it.",
+      "urlPattern": "*/tax/v1/filings/*",
+      "matchType": "wildcard",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": true,
+      "patches": [{ "path": "secondaryFilingMethod", "value": "Paper" }]
+    },
+    {
+      "name": "TUI-1407 resubmission fails with 400",
+      "description": "Disabled by default. Enable it to check that the error toast shows and the drawer stays open when resubmission fails.",
+      "urlPattern": "/tax/v1/filings/resubmission",
+      "matchType": "contains",
+      "method": "POST",
+      "mode": "replace",
+      "enabled": false,
+      "status": 400,
+      "contentType": "application/json",
+      "body": [
+        {
+          "code": "no_valid_filings",
+          "fields": "filingIds",
+          "message": "None of the given filings can be resubmitted."
+        }
+      ]
+    }
+  ]
+}
