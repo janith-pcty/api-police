@@ -91,10 +91,17 @@
     };
   }
 
+  function getRequestUrl(input) {
+    if (typeof input === 'string') return input;
+    if (input instanceof URL) return input.href;
+    if (input && typeof input.url === 'string') return input.url;
+    return String(input);
+  }
+
   const originalFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
-    const url = typeof input === 'string' ? input : input.url;
-    const method = ((init && init.method) || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
+    const url = getRequestUrl(input);
+    const method = ((init && init.method) || (input && typeof input.method === 'string' && input.method) || 'GET').toUpperCase();
     const rule = findRule(url, method);
 
     if (!rule) {
@@ -165,8 +172,8 @@
     const originalOpen = xhr.open.bind(xhr);
     xhr.open = function (method, url, ...rest) {
       xhr.__arm_method = method.toUpperCase();
-      xhr.__arm_url = url;
-      matchedRule = findRule(url, xhr.__arm_method);
+      xhr.__arm_url = getRequestUrl(url);
+      matchedRule = findRule(xhr.__arm_url, xhr.__arm_method);
       return originalOpen(method, url, ...rest);
     };
 
