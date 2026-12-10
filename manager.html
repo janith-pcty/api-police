@@ -78,11 +78,12 @@
       <div id="patchFields">
         <label>
           Patches (JSON array)
-          <textarea id="patches" rows="8" placeholder='[{ "path": "items[*].secondaryFilingMethod", "value": "Paper", "where": { "status": "Rejected" } }]'></textarea>
+          <textarea id="patches" rows="8" placeholder='[{ "path": "[*].secondaryFilingMethod", "value": "Paper", "where": { "status": "Rejected" } }]'></textarea>
         </label>
         <p class="empty-state">
           The request goes to the network as normal and the real response is edited before the page sees it.
-          <code>path</code> supports keys, <code>[0]</code> and <code>[*]</code>, e.g. <code>items[*].secondaryFilingMethod</code>.
+          <code>path</code> supports keys, <code>[0]</code> and <code>[*]</code>, e.g. <code>[*].secondaryFilingMethod</code> for a bare array response or <code>items[*].name</code> for a wrapped one.
+          Check the real response shape in the Network tab.
           <code>where</code> (optional) limits the edit to objects whose fields equal the given values.
         </p>
       </div>

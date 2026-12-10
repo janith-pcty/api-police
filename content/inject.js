@@ -17,7 +17,7 @@
   function matchesPattern(url, pattern, matchType) {
     if (matchType === 'wildcard') {
       const escaped = pattern
-        .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
         .replace(/\*/g, '.*');
       return new RegExp('^' + escaped + '$').test(url);
     }
@@ -98,6 +98,8 @@
     return String(input);
   }
 
+  const NULL_BODY_STATUSES = [101, 204, 205, 304];
+
   const originalFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     const url = getRequestUrl(input);
@@ -127,8 +129,9 @@
       });
     }
 
+    const hasNullBody = NULL_BODY_STATUSES.includes(rule.status);
     return Promise.resolve(
-      new Response(rule.body, {
+      new Response(hasNullBody ? null : rule.body, {
         status: rule.status,
         headers: { 'Content-Type': rule.contentType },
       })

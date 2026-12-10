@@ -66,12 +66,14 @@ Patch rules hold a JSON array of edits:
 
 ```json
 [
-  { "path": "items[*].secondaryFilingMethod", "value": "Paper" },
-  { "path": "items[*].secondaryFilingMethod", "value": "None", "where": { "status": "Bypassed" } }
+  { "path": "[*].secondaryFilingMethod", "value": "Paper" },
+  { "path": "[*].secondaryFilingMethod", "value": "None", "where": { "status": "Bypassed" } }
 ]
 ```
 
 - `path`: keys separated by dots, `[0]` for an index, `[*]` for every element. A missing final key is added.
+  The path starts at the real response body, so check its shape in the Network tab: a list endpoint
+  often returns a bare array (`[*].field`), not an `items` wrapper (`items[*].field`).
 - `value`: any JSON value, including `null`.
 - `where` (optional): shallow field equality on the object that owns the final key. Edits apply
   in order, so a later patch overrides an earlier one.

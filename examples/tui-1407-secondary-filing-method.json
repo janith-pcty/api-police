@@ -2,31 +2,101 @@
   "format": "api-police-pack",
   "version": 1,
   "name": "TUI-1407 Ready to resubmit secondary method",
-  "description": "Gives Rejected and Bypassed filings a secondary filing method so the Ready to resubmit drawer shows the original and secondary options.",
+  "description": "Fakes the secondary filing method on Rejected and Bypassed filings so the Ready to resubmit drawer can be tested in every state. Rules 1 and 2 are the baseline and are enabled. To test another state, disable rule 2 (or 1) and enable the one you want, because the first enabled matching rule wins. Patches only change what the browser sees: the real backend still gets the resubmission request unless rule 7 or 8 is enabled.",
   "rules": [
     {
-      "name": "TUI-1407 list: every filing has Paper as secondary",
-      "description": "Open a Rejected or Bypassed listing, row actions, Ready to resubmit. Expect a Submission method select with the original method and Paper (secondary method). A filing whose own method is Paper shows the no-secondary callout instead.",
-      "urlPattern": "/tax/v1/filings",
-      "matchType": "contains",
+      "name": "1. List: Rejected and Bypassed filings get Paper as secondary",
+      "description": "Open a Rejected or Bypassed filing list, row actions, Ready to resubmit. Expect a Submission method select with exactly two options: the filing's own method (original method) and Paper (secondary method). A filing whose own method is Paper shows the no-secondary callout instead. Open the drawer from the group row menu as well as the Bypassed list.",
+      "urlPattern": "*/tax/v1/filings?*",
+      "matchType": "wildcard",
       "method": "GET",
       "mode": "patch",
       "enabled": true,
-      "patches": [{ "path": "items[*].secondaryFilingMethod", "value": "Paper" }]
+      "patches": [
+        { "path": "[*].secondaryFilingMethod", "value": "Paper", "where": { "status": "Rejected" } },
+        { "path": "[*].secondaryFilingMethod", "value": "Paper", "where": { "status": "Bypassed" } }
+      ]
     },
     {
-      "name": "TUI-1407 details: filing has Paper as secondary",
-      "description": "Open a Rejected or Bypassed filing details page, Ready to resubmit. Same expectation as the list rule. Choosing the secondary should send useSecondaryFilingMethod: true to POST /tax/v1/filings/resubmission; choosing the original should omit it.",
+      "name": "2. Detail: Rejected and Bypassed filing gets Paper as secondary",
+      "description": "Open a Rejected or Bypassed filing details page, Ready to resubmit. Same expectation as rule 1. Pick the original method and Confirm: the POST to /tax/v1/filings/resubmission should have no useSecondaryFilingMethod. Pick the secondary and Confirm: the payload should include useSecondaryFilingMethod: true (the real backend answers 400 no_secondary_filing_method if the filing has no stored secondary; enable rule 7 to see the success path).",
       "urlPattern": "*/tax/v1/filings/*",
       "matchType": "wildcard",
       "method": "GET",
       "mode": "patch",
       "enabled": true,
-      "patches": [{ "path": "secondaryFilingMethod", "value": "Paper" }]
+      "patches": [
+        { "path": "secondaryFilingMethod", "value": "Paper", "where": { "status": "Rejected" } },
+        { "path": "secondaryFilingMethod", "value": "Paper", "where": { "status": "Bypassed" } }
+      ]
     },
     {
-      "name": "TUI-1407 resubmission fails with 400",
-      "description": "Disabled by default. Enable it to check that the error toast shows and the drawer stays open when resubmission fails.",
+      "name": "3. Detail: secondary is the sentinel None",
+      "description": "Disabled by default. Disable rule 2 first. Expect no select and the callout: No secondary submission method is configured for this filing, so it will be resubmitted using the original method ({method}). Confirm resubmission is enabled.",
+      "urlPattern": "*/tax/v1/filings/*",
+      "matchType": "wildcard",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": false,
+      "patches": [
+        { "path": "secondaryFilingMethod", "value": "None", "where": { "status": "Rejected" } },
+        { "path": "secondaryFilingMethod", "value": "None", "where": { "status": "Bypassed" } }
+      ]
+    },
+    {
+      "name": "4. Detail: secondary is blank",
+      "description": "Disabled by default. Disable rule 2 first. Expect the same no-secondary callout as rule 3.",
+      "urlPattern": "*/tax/v1/filings/*",
+      "matchType": "wildcard",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": false,
+      "patches": [
+        { "path": "secondaryFilingMethod", "value": "", "where": { "status": "Rejected" } },
+        { "path": "secondaryFilingMethod", "value": "", "where": { "status": "Bypassed" } }
+      ]
+    },
+    {
+      "name": "5. Detail: secondary is not a known filing method",
+      "description": "Disabled by default. Disable rule 2 first. NotAMethod is not an EFilingMethod value. Expect the same no-secondary callout as rule 3.",
+      "urlPattern": "*/tax/v1/filings/*",
+      "matchType": "wildcard",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": false,
+      "patches": [
+        { "path": "secondaryFilingMethod", "value": "NotAMethod", "where": { "status": "Rejected" } },
+        { "path": "secondaryFilingMethod", "value": "NotAMethod", "where": { "status": "Bypassed" } }
+      ]
+    },
+    {
+      "name": "6. Detail: secondary equals the original (WebUpload filings only)",
+      "description": "Disabled by default. Disable rule 2 first. Only affects filings whose own method is WebUpload, so open one of those. This is the already resubmitted with its secondary case: method and secondary are the same, so expect the no-secondary callout naming Web upload.",
+      "urlPattern": "*/tax/v1/filings/*",
+      "matchType": "wildcard",
+      "method": "GET",
+      "mode": "patch",
+      "enabled": false,
+      "patches": [
+        { "path": "secondaryFilingMethod", "value": "WebUpload", "where": { "status": "Rejected", "filingMethod": "WebUpload" } },
+        { "path": "secondaryFilingMethod", "value": "WebUpload", "where": { "status": "Bypassed", "filingMethod": "WebUpload" } }
+      ]
+    },
+    {
+      "name": "7. Resubmission succeeds (204, no real call)",
+      "description": "Disabled by default. Enable it to see the success path without changing real data: no request reaches the backend, the drawer closes and the success message shows. The filing stays Rejected or Bypassed on the server. Do not enable together with rule 8.",
+      "urlPattern": "/tax/v1/filings/resubmission",
+      "matchType": "contains",
+      "method": "POST",
+      "mode": "replace",
+      "enabled": false,
+      "status": 204,
+      "contentType": "application/json",
+      "body": ""
+    },
+    {
+      "name": "8. Resubmission fails with 400 no_secondary_filing_method",
+      "description": "Disabled by default. Enable it to check AC6: the existing error toast shows and the drawer stays open. Do not enable together with rule 7.",
       "urlPattern": "/tax/v1/filings/resubmission",
       "matchType": "contains",
       "method": "POST",
@@ -36,9 +106,9 @@
       "contentType": "application/json",
       "body": [
         {
-          "code": "no_valid_filings",
+          "code": "no_secondary_filing_method",
           "fields": "filingIds",
-          "message": "None of the given filings can be resubmitted."
+          "message": "useSecondaryFilingMethod is true but none of the eligible filings has a secondary filing method; no filing was changed or resubmitted."
         }
       ]
     }
