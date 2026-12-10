@@ -82,13 +82,15 @@ Patch rules hold a JSON array of edits:
 
 An imported pack shows up in the rule manager as its own collapsible section with its description, an
 "N of M on" badge, a switch that turns every rule in it on or off, and Export and Delete pack buttons.
-Rules you create by hand live in a "My rules" section. Open a rule's "Test steps" to read what the pack
+Rules you create by hand live in a "My rules" section, which has a Delete all button (packs are not affected). Open a rule's "Test steps" to read what the pack
 author wants you to click and check. Rules are checked from top to bottom, sections in order, and the
 first enabled match wins, so to test an alternative state turn off the rule it replaces.
 
 Importing a pack whose `name` is already imported replaces that pack in place (after a confirmation), so
 fixed packs can be re-shared without duplicates; your on/off choices and edits in that pack are reset.
-"Export all rules" saves every rule as one pack.
+When a new pack is imported and "My rules" already holds rules with the same name, URL pattern, method
+and mode (for example from an import made before packs had sections), the manager offers to move them
+into the pack instead of duplicating them. "Export all rules" saves every rule as one pack.
 
 The format is fixed by `schema/api-police-pack.schema.json` (version 1) and enforced by `pack.js`:
 

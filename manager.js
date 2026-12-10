@@ -105,6 +105,15 @@ function buildSections(rules, packs) {
   return sections;
 }
 
+function isSameRule(rule, packRule) {
+  return (
+    rule.name === packRule.name &&
+    rule.urlPattern === packRule.urlPattern &&
+    rule.method === packRule.method &&
+    (rule.mode === 'patch' ? 'patch' : 'replace') === packRule.mode
+  );
+}
+
 function slugify(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'rules';
 }
@@ -283,6 +292,22 @@ function createSection(section) {
       refresh();
     });
     summary.appendChild(deleteBtn);
+  } else {
+    const deleteAllBtn = document.createElement('button');
+    deleteAllBtn.className = 'secondary';
+    deleteAllBtn.textContent = 'Delete all';
+    deleteAllBtn.addEventListener('click', async (event) => {
+      event.preventDefault();
+      if (!window.confirm(`Delete all ${totalCount} rule(s) in "${section.name}"? Packs are not affected.`)) return;
+
+      const ids = new Set(section.rules.map((rule) => rule.id));
+      const state = await loadState();
+      const rules = state.rules.filter((rule) => !ids.has(rule.id));
+      await saveState({ rules, packs: pruneEmptyPacks(rules, state.packs) });
+      packMessage.textContent = `Deleted ${totalCount} rule(s) from "${section.name}".`;
+      refresh();
+    });
+    summary.appendChild(deleteAllBtn);
   }
 
   const body = document.createElement('div');
@@ -397,9 +422,30 @@ importFile.addEventListener('change', async () => {
 
     const packId = existingPack ? existingPack.id : crypto.randomUUID();
     const packRules = imported.rules.map((rule) => ({ ...rule, packId }));
-    const firstExistingIndex = state.rules.findIndex((rule) => rule.packId === packId);
-    const otherRules = state.rules.filter((rule) => rule.packId !== packId);
-    otherRules.splice(firstExistingIndex === -1 ? otherRules.length : firstExistingIndex, 0, ...packRules);
+
+    const knownPackIds = new Set(state.packs.map((pack) => pack.id));
+    const matchingOwnRules = existingPack
+      ? []
+      : state.rules.filter(
+          (rule) =>
+            (!rule.packId || !knownPackIds.has(rule.packId)) &&
+            imported.rules.some((packRule) => isSameRule(rule, packRule)),
+        );
+    const shouldAbsorbOwnRules =
+      matchingOwnRules.length > 0 &&
+      window.confirm(
+        `${matchingOwnRules.length} rule(s) in "${MY_RULES_NAME}" match this pack (probably from an earlier import). ` +
+          'OK moves them into the pack, so they are not duplicated and their on/off choices reset. ' +
+          'Cancel keeps them as separate rules.',
+      );
+    const absorbedIds = new Set(shouldAbsorbOwnRules ? matchingOwnRules.map((rule) => rule.id) : []);
+
+    const otherRules = state.rules.filter((rule) => rule.packId !== packId && !absorbedIds.has(rule.id));
+    const firstExistingIndex = existingPack
+      ? state.rules.findIndex((rule) => rule.packId === packId)
+      : state.rules.findIndex((rule) => absorbedIds.has(rule.id));
+    const insertAt = firstExistingIndex === -1 ? otherRules.length : firstExistingIndex;
+    otherRules.splice(insertAt, 0, ...packRules);
 
     const packMeta = { id: packId, name: imported.name, description: imported.description };
     const packs = existingPack
@@ -408,7 +454,8 @@ importFile.addEventListener('change', async () => {
 
     await saveState({ rules: otherRules, packs });
     openSectionIds.add(packId);
-    packMessage.textContent = `${existingPack ? 'Updated' : 'Imported'} the pack "${imported.name}" (${packRules.length} rule(s)).`;
+    const absorbedNote = absorbedIds.size > 0 ? ` Moved ${absorbedIds.size} matching rule(s) out of "${MY_RULES_NAME}".` : '';
+    packMessage.textContent = `${existingPack ? 'Updated' : 'Imported'} the pack "${imported.name}" (${packRules.length} rule(s)).${absorbedNote}`;
     refresh();
   } catch (error) {
     packMessage.textContent = `Import failed: ${error.message}`;
