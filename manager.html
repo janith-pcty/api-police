@@ -103,25 +103,13 @@
     <section class="rules-list">
       <h2>Saved Rules</h2>
       <div class="actions">
-        <button id="exportRules" class="secondary">Export rule pack</button>
         <button id="importRules" class="secondary">Import rule pack</button>
+        <button id="exportRules" class="secondary">Export all rules</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden />
       </div>
       <p id="packMessage" class="empty-state"></p>
-      <table id="rulesTable">
-        <thead>
-          <tr>
-            <th>Enabled</th>
-            <th>Name</th>
-            <th>Mode</th>
-            <th>Method</th>
-            <th>URL Pattern</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="rulesBody"></tbody>
-      </table>
+      <p class="empty-state">Rules are checked from top to bottom and the first enabled match wins.</p>
+      <div id="packs"></div>
       <p id="emptyState" class="empty-state">No rules yet.</p>
     </section>
   </main>

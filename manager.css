@@ -145,3 +145,55 @@ button.link {
   margin-right: 8px;
   text-decoration: underline;
 }
+
+.pack {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.pack > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pack-name {
+  flex: 1;
+}
+
+.pack-badge {
+  font-size: 12px;
+  font-weight: 400;
+  color: #555;
+  background: #f1f1f1;
+  border-radius: 10px;
+  padding: 2px 8px;
+}
+
+.pack-body {
+  padding: 0 12px 12px;
+}
+
+.pack-description {
+  color: #555;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.rule-steps summary {
+  cursor: pointer;
+  color: #1a56db;
+  font-size: 12px;
+}
+
+.rule-steps p {
+  margin: 4px 0 0;
+  color: #555;
+  font-size: 12px;
+  max-width: 320px;
+}

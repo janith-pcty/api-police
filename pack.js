@@ -130,8 +130,14 @@ const ApiPolicePack = (() => {
       : { ...base, status: rule.status, contentType: rule.contentType, body: rule.body };
   }
 
-  function toPack(rules) {
-    return { format: FORMAT, version: VERSION, rules: rules.map(toPackRule) };
+  function toPack(rules, { name, description }) {
+    return {
+      format: FORMAT,
+      version: VERSION,
+      name,
+      ...(description ? { description } : {}),
+      rules: rules.map(toPackRule),
+    };
   }
 
   function parsePack(text) {
@@ -147,6 +153,13 @@ const ApiPolicePack = (() => {
     const unknownKey = Object.keys(pack).find((key) => !PACK_KEYS.includes(key));
     if (unknownKey) throw new Error(`Unknown pack field "${unknownKey}".`);
 
+    if (!isNonEmptyString(pack.name)) {
+      throw new Error('The pack needs a "name": importing the same name again replaces that pack.');
+    }
+    if (pack.description !== undefined && typeof pack.description !== 'string') {
+      throw new Error('Pack "description" must be a string.');
+    }
+
     if (!Array.isArray(pack.rules) || pack.rules.length === 0) {
       throw new Error('The pack has no rules.');
     }
@@ -156,7 +169,7 @@ const ApiPolicePack = (() => {
       if (error) throw new Error(`Rule ${index + 1}: ${error}`);
     });
 
-    return { rules: pack.rules.map(toRule) };
+    return { name: pack.name.trim(), description: pack.description || '', rules: pack.rules.map(toRule) };
   }
 
   return { FORMAT, VERSION, validatePatches, validateRule, validatePackRule, toPack, parsePack };

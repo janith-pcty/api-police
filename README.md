@@ -80,7 +80,16 @@ Patch rules hold a JSON array of edits:
 
 ## Rule packs
 
-Use "Export rule pack" and "Import rule pack" in the rule manager to share rules as a JSON file.
+An imported pack shows up in the rule manager as its own collapsible section with its description, an
+"N of M on" badge, a switch that turns every rule in it on or off, and Export and Delete pack buttons.
+Rules you create by hand live in a "My rules" section. Open a rule's "Test steps" to read what the pack
+author wants you to click and check. Rules are checked from top to bottom, sections in order, and the
+first enabled match wins, so to test an alternative state turn off the rule it replaces.
+
+Importing a pack whose `name` is already imported replaces that pack in place (after a confirmation), so
+fixed packs can be re-shared without duplicates; your on/off choices and edits in that pack are reset.
+"Export all rules" saves every rule as one pack.
+
 The format is fixed by `schema/api-police-pack.schema.json` (version 1) and enforced by `pack.js`:
 
 ```json
@@ -96,9 +105,10 @@ The format is fixed by `schema/api-police-pack.schema.json` (version 1) and enfo
 | `contentType` | optional (default `application/json`) | not allowed |
 | `patches` | not allowed | required, non-empty |
 
-A replace rule's `body` can be a JSON value or a string. Unknown fields are rejected. Importing
-appends with new ids and never overwrites existing rules; an invalid rule rejects the whole file with
-the rule number and the problem. See `examples/` for a ready pack.
+The pack itself needs `format`, `version`, `name` (also its identity for re-import) and `rules`;
+`description` is optional. A replace rule's `body` can be a JSON value or a string. Unknown fields are
+rejected, and an invalid rule rejects the whole file with the rule number and the problem. See
+`examples/` for a ready pack.
 
 ## Rule matching
 

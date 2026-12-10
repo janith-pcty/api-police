@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "API Police",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Intercept fetch/XHR calls matching a URL pattern and return a custom response, or patch the real response.",
   "permissions": ["storage"],
   "host_permissions": ["<all_urls>"],

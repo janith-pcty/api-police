@@ -4,11 +4,11 @@
   "title": "API Police rule pack",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "version", "rules"],
+  "required": ["format", "version", "name", "rules"],
   "properties": {
     "format": { "const": "api-police-pack" },
     "version": { "const": 1 },
-    "name": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
     "rules": {
       "type": "array",
